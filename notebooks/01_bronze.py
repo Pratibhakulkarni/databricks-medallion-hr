@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 01 - Bronze: raw ingestion
 # MAGIC * Source A: CSV files in the landing volume (SFTP-style drop). Only files not yet loaded are read.
@@ -6,6 +10,7 @@
 # MAGIC Bronze keeps every column as a string, untouched, plus `_ingest_ts` and `_source_file`.
 
 # COMMAND ----------
+
 import os, sys, json
 ROOT = os.path.abspath(os.path.join(os.getcwd(), '..'))
 if ROOT not in sys.path:
@@ -19,9 +24,11 @@ BRONZE_EMP = t('bronze_employees')
 BRONZE_API = t('bronze_api_users')
 
 # COMMAND ----------
+
 # MAGIC %md ## Source A: employee CSV files (incremental - skips files already loaded)
 
 # COMMAND ----------
+
 all_files = sorted(f.name for f in dbutils.fs.ls(EMPLOYEE_DIR) if f.name.endswith('.csv'))
 already_loaded = set()
 if spark.catalog.tableExists(BRONZE_EMP):
@@ -40,9 +47,11 @@ if to_load:
 print('bronze_employees rows:', spark.table(BRONZE_EMP).count())
 
 # COMMAND ----------
+
 # MAGIC %md ## Source B: REST API (stored as raw JSON strings)
 
 # COMMAND ----------
+
 records, source = fetch_users(API_URL, fallback_path=os.path.join(ROOT, API_FALLBACK_FILE))
 print(f'{len(records)} records, source = {source}')
 

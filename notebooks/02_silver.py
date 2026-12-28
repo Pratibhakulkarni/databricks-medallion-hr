@@ -1,10 +1,15 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # MAGIC %md
 # MAGIC # 02 - Silver: clean, de-duplicate, validate
 # MAGIC Types are cast, duplicates removed (latest ingest wins), 7 data quality rules applied.
 # MAGIC Failing rows go to `quarantine_employees` with the names of the rules they failed.
 
 # COMMAND ----------
+
 import os, sys
 ROOT = os.path.abspath(os.path.join(os.getcwd(), '..'))
 if ROOT not in sys.path:
@@ -16,6 +21,7 @@ from src.config import t
 from src.transforms import clean_columns, dedupe_latest, apply_dq_rules, DQ_RULES
 
 # COMMAND ----------
+
 bronze = spark.table(t('bronze_employees'))
 cleaned = clean_columns(bronze)
 deduped = dedupe_latest(cleaned)
@@ -27,9 +33,11 @@ valid, quarantine = apply_dq_rules(deduped)
            .saveAsTable(t('quarantine_employees')))
 
 # COMMAND ----------
+
 # MAGIC %md ## Run summary (also appended to `dq_run_log`)
 
 # COMMAND ----------
+
 n_bronze = bronze.count()
 n_unique = deduped.count()
 n_valid = spark.table(t('silver_employees')).count()
@@ -47,9 +55,11 @@ spark.createDataFrame(log_row, log_schema).write.format('delta').mode('append').
 display(spark.table(t('quarantine_employees')).groupBy('failed_rules').count().orderBy(F.desc('count')))
 
 # COMMAND ----------
+
 # MAGIC %md ## Silver for the API source (flatten the raw JSON)
 
 # COMMAND ----------
+
 api = spark.table(t('bronze_api_users'))
 contacts = api.select(
     F.get_json_object('raw_json', '$.id').cast('int').alias('contact_id'),

@@ -1,11 +1,8 @@
 # Medallion Lakehouse Pipeline on Databricks (HR data)
 
-An end-to-end Bronze / Silver / Gold pipeline built with PySpark and Delta Lake. It ingests employee records from
-CSV files (an SFTP-style drop) and a REST API, validates them with data quality rules, quarantines bad records with
-the reason, keeps history with SCD Type 2 (Delta MERGE), publishes Gold tables, and runs as a 4-task Databricks
-Workflow. Transformations are unit-tested with pytest and checked by GitHub Actions on every push and pull request.
+This project implements an employee data pipeline using PySpark, Delta Lake and Databricks. Employee records are ingested from CSV files and a REST API, processed through Bronze, Silver and Gold layers, and validated using data quality checks. Invalid records are moved to a quarantine table along with the reasons for rejection. The project also demonstrates SCD Type 2 to maintain employee history and uses Databricks Workflows to orchestrate the pipeline.
 
-> All data is synthetic (generated in `src/data_gen.py`). No real employee data is used.
+All data is synthetic (generated in `src/data_gen.py`). No real employee data is used.
 
 ## Architecture
 
@@ -64,14 +61,29 @@ Fill this in with your own numbers after running (query `dq_run_log` and the tab
 
 | Metric | Value |
 |---|---|
-| Rows read from CSV (incl. duplicates) | _fill in_ |
-| Unique employees | _fill in_ |
-| Quarantined rows (and %) | _fill in_ |
-| Employees with more than one dimension row after the changes file | _fill in_ |
-| Workflow run | _add screenshot to docs/_ |
+| Rows read from CSV (incl. duplicates) | 200,500 |
+| Unique employees | 200,000 |
+| Quarantined rows (and %) | 6,000 (3%) |
+| Employees with history | 50 |
 
-## Design decisions and next steps
 
-* Bronze stores raw strings so nothing is lost; typing and validation happen in Silver.
-* Files already loaded are skipped by file name; Auto Loader would be the production-grade way to do this.
-* Next: Auto Loader for incremental ingestion, Unity Catalog permissions on the tables, Delta Live Tables / Lakeflow expectations for the quality rules.
+##  Design Decisions and Future Improvements
+
+* **Keeping raw data in Bronze:** I decided to store the incoming employee records as raw strings in the Bronze layer instead of converting everything immediately. This helped preserve the original data and made it easier to investigate issues when records failed validation in the Silver layer.
+
+* **Handling duplicates and invalid records separately:** During ingestion and validation, I wanted to avoid losing records that didn't meet the expected conditions. So I implemented deduplication and data quality checks in the Silver layer. Records that failed validation were moved to a separate quarantine table along with the specific rules they violated. This also made it easier to understand why certain records were excluded from further processing.
+
+* **Using SCD Type 2 for employee history:** Instead of simply overwriting employee details whenever they changed, I used SCD Type 2 to maintain historical versions in the employee dimension table. This allows us to track changes over time, such as an employee moving to a different department or receiving a salary update.
+
+* **Using Delta Lake MERGE:** I used MERGE for the dimension table so that existing employee records could be updated and new records inserted based on the incoming changes. This also helped implement the SCD Type 2 logic without rebuilding the entire dimension table for every run.
+
+* **Handling API availability:** The pipeline supports employee data ingestion from a REST API. I also included a sample API response as a fallback so that the pipeline could still be demonstrated when the external API was unavailable.
+
+* **Orchestrating the pipeline with Databricks Workflows:** I separated the pipeline into individual tasks for Bronze, Silver, dimension processing and Gold. This made it easier to track execution, identify which stage failed and rerun failed tasks without manually executing every notebook.
+
+## Future Improvements
+
+* Replace the current file-based ingestion approach with Auto Loader for handling new files incrementally.
+* Add more robust API error handling, logging and retry mechanisms.
+* Configure Unity Catalog permissions to manage access to tables across different layers.
+* Explore Lakeflow Declarative Pipelines for managing data quality expectations and pipeline monitoring.
