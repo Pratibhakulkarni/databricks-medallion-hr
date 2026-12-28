@@ -1,0 +1,7 @@
+[
+  {"id": 1, "name": "Leanne Graham", "username": "Bret", "email": "Sincere@april.biz", "address": {"city": "Gwenborough"}, "company": {"name": "Romaguera-Crona"}},
+  {"id": 2, "name": "Ervin Howell", "username": "Antonette", "email": "Shanna@melissa.tv", "address": {"city": "Wisokyburgh"}, "company": {"name": "Deckow-Crist"}},
+  {"id": 3, "name": "Clementine Bauch", "username": "Samantha", "email": "Nathan@yesenia.net", "address": {"city": "McKenziehaven"}, "company": {"name": "Romaguera-Jacobson"}},
+  {"id": 4, "name": "Patricia Lebsack", "username": "Karianne", "email": "Julianne.OConner@kory.org", "address": {"city": "South Elvis"}, "company": {"name": "Robel-Corkery"}},
+  {"id": 5, "name": "Chelsey Dietrich", "username": "Kamren", "email": "Lucio_Hettinger@annie.ca", "address": {"city": "Roscoeview"}, "company": {"name": "Keebler LLC"}}
+]
